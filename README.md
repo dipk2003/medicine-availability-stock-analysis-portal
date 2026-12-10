@@ -20,6 +20,12 @@ Hosted URL: https://medicine-availability-dipanshu-demo.spectrapackm-6976.chatgp
 
 Both sign-in forms are prefilled. Role and pharmacy ownership are checked by the server. Switching a navigation item alone does not grant access. Sign-out revokes that session.
 
+## GitHub and Render
+
+Repository: https://github.com/dipk2003/medicine-availability-stock-analysis-portal
+
+The root `render.yaml` provisions the Docker/FastAPI service and PostgreSQL on explicitly selected free plans. See [Render deployment instructions and limits](RENDER.md). The web service honors Render's `PORT`, uses `/api/health` and runs migrations before startup. No hosting credentials or runtime database files are committed.
+
 ## Deliverables
 
 - [Visual dashboard guide](artifacts/dashboard-guide.pdf): eight pages, four labelled application screenshots, Hindi/English explanations, architecture, ledger example, impact formulas and walkthrough.

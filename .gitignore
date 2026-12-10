@@ -13,3 +13,4 @@ tools/
 .wrangler/
 hosted/generated-assets.json
 *.tsbuildinfo
+artifacts/*.zip

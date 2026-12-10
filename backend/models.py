@@ -3,7 +3,15 @@ import os
 from sqlalchemy import create_engine, String, Integer, Text, ForeignKey
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
-DATABASE_URL = os.getenv('DATABASE_URL', 'sqlite:///./demo.db')
+def normalize_database_url(value: str) -> str:
+    """Render provides a PostgreSQL URL; explicitly use the installed psycopg 3 driver."""
+    if value.startswith('postgres://'):
+        return 'postgresql+psycopg://' + value[len('postgres://'):]
+    if value.startswith('postgresql://'):
+        return 'postgresql+psycopg://' + value[len('postgresql://'):]
+    return value
+
+DATABASE_URL = normalize_database_url(os.getenv('DATABASE_URL', 'sqlite:///./demo.db'))
 engine = create_engine(DATABASE_URL, connect_args={'check_same_thread': False} if DATABASE_URL.startswith('sqlite') else {}, pool_pre_ping=True)
 SessionLocal = sessionmaker(engine, expire_on_commit=False)
 

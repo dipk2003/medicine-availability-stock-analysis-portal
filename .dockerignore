@@ -7,3 +7,8 @@ tools
 __pycache__
 .pytest_cache
 artifacts/test-results
+.env
+.wrangler
+*.log
+artifacts/*.zip
+artifacts/pdf-preview
