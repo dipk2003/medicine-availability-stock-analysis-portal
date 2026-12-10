@@ -1,0 +1,15 @@
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+*.db
+.env
+.venv/
+artifacts/test-results/
+*.log
+.vercel/
+.netlify/
+tools/
+.wrangler/
+hosted/generated-assets.json
+*.tsbuildinfo

@@ -1,0 +1,12 @@
+{
+  "time": "2026-12-10T12:36:25.319Z",
+  "base": "http://127.0.0.1:8000",
+  "passed": [
+    "Citizen: exact medicine search, Hindi switch, map schematic, pharmacy details, empty state",
+    "Pharmacy: demo login, receipt transaction, CSV preview and commit, invalid CSV rejected",
+    "Officer: demo login, discrepancy case, source transactions and trend, physical count, audit event, PDF export",
+    "API explorer: live public sample; offline Swagger documentation loads",
+    "Responsive: no page overflow at 320, 768, 1024 and 1440px"
+  ],
+  "browserErrors": []
+}

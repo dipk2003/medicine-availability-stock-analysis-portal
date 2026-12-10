@@ -1,0 +1,56 @@
+import {chromium} from '@playwright/test';
+import {mkdir,writeFile} from 'node:fs/promises';
+import path from 'node:path';
+const base=process.env.BASE_URL||'http://127.0.0.1:8000';
+const browser=await chromium.launch(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{channel:'chrome'});
+const context=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1});
+const page=await context.newPage();const errors=[];
+page.on('pageerror',e=>errors.push(e.message));
+page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+await mkdir('artifacts/screenshots',{recursive:true});
+const assert=(test,message)=>{if(!test)throw Error(message)};
+const report=[];
+try{
+ const login=await context.request.post(base+'/api/auth/login',{data:{username:'officer.demo',password:'Officer@123'}});const credentials=await login.json();
+ await context.request.post(base+'/api/officer/reset',{headers:{Authorization:'Bearer '+credentials.token},data:{confirmation:'RESET SYNTHETIC DEMO'}});
+ await page.goto(base);await page.getByRole('heading',{name:'Pharmacy results'}).waitFor();await page.getByRole('heading',{name:'Aarogya Demo Pharmacy',exact:true}).waitFor();
+ assert(await page.getByText('Independent concept prototype. Synthetic demo data. Not an official government service.',{exact:true}).count()===1,'Persistent disclaimer');
+ await page.screenshot({path:'artifacts/screenshots/01-citizen.png',fullPage:false});
+ await page.getByRole('button',{name:'हिन्दी में देखें'}).click();await page.getByRole('heading',{name:'दवा की उपलब्धता खोजें'}).waitFor();
+ await page.getByRole('button',{name:'मानचित्र',exact:true}).click();await page.getByRole('img',{name:/Schematic map/}).waitFor();
+ await page.getByRole('button',{name:'Switch to English'}).click();await page.getByRole('button',{name:'List',exact:true}).click();
+ await page.getByRole('button',{name:'Details',exact:true}).first().click();await page.getByRole('dialog').waitFor();await page.getByRole('button',{name:'Done / बंद करें'}).click();
+ await page.getByLabel('Medicine name').fill('NotInCatalogue');await page.getByRole('button',{name:'Search',exact:true}).click();await page.getByText('No catalogue matches in this locality.').waitFor();
+ report.push('Citizen: exact medicine search, Hindi switch, map schematic, pharmacy details, empty state');
+ await page.getByRole('button',{name:/Pharmacy workspace/}).click();await page.getByRole('button',{name:'Open workspace'}).click();await page.getByRole('heading',{name:'Batch inventory',exact:true}).waitFor();
+ await page.screenshot({path:'artifacts/screenshots/02-pharmacy.png',fullPage:false});
+ await page.getByRole('button',{name:/Record movement \/ लेन-देन/}).click();await page.getByRole('textbox',{name:'Reason / संदर्भ'}).fill('E2E synthetic supplier receipt');await page.getByRole('button',{name:'Record movement',exact:true}).click();await page.getByText('Movement recorded. Ledger and declaration updated; audit event added.').waitFor();
+ await page.getByRole('button',{name:/CSV import/}).click();await page.getByRole('button',{name:'Validate & preview'}).click();await page.getByText('Valid · ready for review',{exact:true}).waitFor();await page.getByRole('button',{name:'Confirm import (2 rows)'}).click();await page.getByText(/CSV import committed/).waitFor();
+ await page.getByRole('textbox',{name:'CSV content'}).fill('batch_id,kind,quantity,note\n1,sale,-5,Invalid signed sale');await page.getByRole('button',{name:'Validate & preview'}).click();await page.getByText('Validation failed',{exact:true}).waitFor();
+ report.push('Pharmacy: demo login, receipt transaction, CSV preview and commit, invalid CSV rejected');
+ await page.getByRole('button',{name:/Officer workspace/}).click();await page.getByRole('button',{name:'Open workspace'}).click();await page.getByRole('heading',{name:'Freshness by locality'}).waitFor();
+ await page.screenshot({path:'artifacts/screenshots/03-officer-overview.png',fullPage:false});
+ await page.getByRole('button',{name:/Stock reconciliation/}).click();await page.getByText('Requires review',{exact:true}).first().waitFor();
+ await page.mouse.wheel(0,500);await page.waitForTimeout(200);await page.screenshot({path:'artifacts/screenshots/04-reconciliation.png',fullPage:false});
+ await page.getByRole('button',{name:'View source transactions & trend'}).click();await page.getByRole('heading',{name:/Sales trend/}).waitFor();
+ await page.screenshot({path:'artifacts/screenshots/05-source-transactions.png',fullPage:true});
+ await page.getByRole('spinbutton',{name:'Physical count / वास्तविक मात्रा'}).fill('100');await page.getByRole('textbox',{name:'Officer notes / टिप्पणी'}).fill('Synthetic physical count recorded by end-to-end test');await page.getByRole('button',{name:'Record inspection'}).click();await page.getByText('Inspection recorded with time-stamped balances. Stock was not overwritten.').waitFor();
+ await page.getByRole('button',{name:/Audit trail \/ ऑडिट/}).click();await page.getByRole('cell',{name:'inspection recorded',exact:true}).first().waitFor();
+ const dlPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Export report',exact:true}).click();const dl=await dlPromise;assert(dl.suggestedFilename()==='officer-inspections.pdf','PDF download');
+ report.push('Officer: demo login, discrepancy case, source transactions and trend, physical count, audit event, PDF export');
+ await page.getByRole('button',{name:/Impact model/}).click();const netBefore=await page.locator('.impact-results').innerText();await page.getByRole('spinbutton',{name:'Officer hours saved / month',exact:false}).fill('20');assert(netBefore!==await page.locator('.impact-results').innerText(),'Editable impact model');
+ await page.screenshot({path:'artifacts/screenshots/06-impact.png',fullPage:true});
+ await page.getByRole('button',{name:/Public API Explore/}).click();await page.getByRole('button',{name:'Run sample request'}).click();await page.locator('.response-json').filter({hasText:'Reported available'}).waitFor();
+ await page.goto(base+'/docs');await page.locator('.swagger-ui .info .title').waitFor();
+ report.push('API explorer: live public sample; offline Swagger documentation loads');
+ for(const width of [320,768,1024,1440]){
+   await page.setViewportSize({width,height:1000});await page.goto(base);await page.getByRole('heading',{name:'Pharmacy results'}).waitFor();
+   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);assert(!overflow,'No page overflow at '+width);
+   if(width===320)await page.screenshot({path:'artifacts/screenshots/07-mobile.png',fullPage:true});
+ }
+ report.push('Responsive: no page overflow at 320, 768, 1024 and 1440px');
+ assert(errors.length===0,'Browser console: '+errors.join('\n'));
+ await context.request.post(base+'/api/officer/reset',{headers:{Authorization:'Bearer '+credentials.token},data:{confirmation:'RESET SYNTHETIC DEMO'}});
+ await writeFile(process.env.VERIFICATION_FILE||'artifacts/verification.json',JSON.stringify({time:new Date().toISOString(),base,passed:report,browserErrors:errors},null,2));
+ console.log(JSON.stringify({passed:report,browserErrors:errors},null,2));
+}catch(e){await page.screenshot({path:'artifacts/screenshots/test-failure.png',fullPage:true});throw e}finally{await browser.close()}

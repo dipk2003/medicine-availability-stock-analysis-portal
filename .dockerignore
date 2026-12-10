@@ -1,0 +1,9 @@
+node_modules
+dist
+.venv
+.git
+*.db
+tools
+__pycache__
+.pytest_cache
+artifacts/test-results
