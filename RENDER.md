@@ -4,6 +4,10 @@ The Render deployment runs the Python FastAPI reference backend and the built Re
 
 `render.yaml` defines both resources on explicitly selected free plans in Singapore. The database URL is supplied through Render's `fromDatabase` reference, never committed. The app normalizes Render's PostgreSQL URL to the installed psycopg 3 driver. Docker applies Alembic migrations before startup and listens on Render's `PORT`. Health endpoint: `/api/health`.
 
+Live demo: https://medicine-availability-portal-demo.onrender.com
+
+Docker build and PostgreSQL connectivity were verified on the deployed service.
+
 ## Deploy the Blueprint
 
 1. Open https://dashboard.render.com/blueprint/new and select the GitHub repository `dipk2003/medicine-availability-stock-analysis-portal`.

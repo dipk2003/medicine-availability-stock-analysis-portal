@@ -1,0 +1,10 @@
+{
+  "base": "https://medicine-availability-portal-demo.onrender.com",
+  "passed": [
+    "Unauthenticated, cross-role, spoofed-role and cross-pharmacy access rejected",
+    "Public field allowlist, Hindi strength/form matching, pagination, stale and expired records verified",
+    "CSV preview is read-only, invalid import is atomic, valid import ledger arithmetic verified",
+    "Inspection captures historical balances; subsequent correction preserves history and source trend",
+    "PDF/CSV exports, audit records, session revocation and final reset verified"
+  ]
+}

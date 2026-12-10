@@ -10,7 +10,9 @@ No government emblem, seal, endorsement, real licence verification or government
 
 ## Open the demo
 
-Hosted URL: https://medicine-availability-dipanshu-demo.spectrapackm-6976.chatgpt.site
+Primary Render URL: https://medicine-availability-portal-demo.onrender.com
+
+Separate Sites demo: https://medicine-availability-dipanshu-demo.spectrapackm-6976.chatgpt.site
 
 | Workspace | Username | Password |
 | --- | --- | --- |
@@ -146,6 +148,8 @@ POST that JSON to `/api/auth/login`. Protected calls require `Authorization: Bea
 
 ## Hosted implementation
 
+The primary Render deployment runs the Docker/FastAPI reference with managed PostgreSQL; its health and database connection have been verified. The following describes the separate Sites deployment.
+
 Sites hosts Worker ES modules rather than a Python process. `hosted/worker.mjs` therefore provides a **separate, working server adapter** for the same UI and API contract. It uses durable D1 storage for synthetic pharmacy aggregates, bearer sessions and audit records. The Python-generated seed in `hosted/seed.json` is shared with the reference data; it is server-only, never shipped in frontend JavaScript. Hosted mutations use an atomic version check and return 409 on an edit collision. The hosted adapter implements its deterministic trend calculation in JavaScript; the local reference uses Pandas.
 
 The hosted adapter does not depend on this computer or a tunnel. It does not claim that the hosted runtime is FastAPI/PostgreSQL. Its D1 schema migrations are in `drizzle/`; the local relational schema and Alembic migrations are in `backend/` and `migrations/`. Do not use either demo for real patient or pharmacy records. Shared demo users can modify the synthetic dataset seen by other visitors; reset before a presentation.
@@ -180,7 +184,7 @@ The E2E test expects the running application at `http://127.0.0.1:8000`, uses an
 
 Tests cover access control, role spoofing, pharmacy ownership, public-field leakage, exact strength/form and Hindi matching, pagination, stale/expired/zero stock, all seeded ledger arithmetic, trend history, CSV preview/atomic rejection, ordinary/discrepancy inspections, adjustment history, onboarding audit, reports and reset. Browser tests cover the three user journeys, empty/validation states, Hindi, map diagram, live API, documentation, PDF download and page overflow at 320, 768, 1024 and 1440px. Reports: `artifacts/verification*.json`.
 
-Docker is not installed on the delivery machine, so the Docker/PostgreSQL runtime was **not executed here**. Alembic was executed locally against SQLite. Manual screen reader evaluation and a formal WCAG audit have not been performed. The UI uses native labels and controls, visible focus, responsive layouts, a skip link, live notices and reduced-motion support.
+The Docker build, Alembic startup and PostgreSQL-backed application were **executed on Render**. Docker is not installed on the local delivery machine; local Alembic checks used SQLite. Manual screen reader evaluation and a formal WCAG audit have not been performed. The UI uses native labels and controls, visible focus, responsive layouts, a skip link, live notices and reduced-motion support.
 
 To regenerate the documents after screenshots, run `node scripts/make-documents.mjs`. This creates printable HTML, PDF and page PNG previews; the script rejects content/footer overlap and page overflow. The PDF guide explains the running screens in Hindi/English with numbered labels.
 
